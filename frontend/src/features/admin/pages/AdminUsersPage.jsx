@@ -8,6 +8,7 @@ import {
     resetUserPassword,
     setUserActive,
     setUserRole,
+    setUserStudentNumber,
 } from "@/features/admin/services/adminService";
 import { SearchInput } from "@/shared/components/SearchInput";
 import { Button } from "@/shared/components/ui/Button";
@@ -56,6 +57,31 @@ export const AdminUsersPage = () => {
     const [pendingReset, setPendingReset] = useState(null);
     const [resetPasswordValue, setResetPasswordValue] = useState("");
     const [resetPasswordError, setResetPasswordError] = useState("");
+    const [pendingStudentNumber, setPendingStudentNumber] = useState(null);
+    const [studentNumberValue, setStudentNumberValue] = useState("");
+    const [studentNumberError, setStudentNumberError] = useState("");
+
+    const saveStudentNumber = async (event) => {
+        event.preventDefault();
+        const number = studentNumberValue.trim().toUpperCase();
+        if (!/^[A-Z0-9-]{1,32}$/.test(number)) {
+            setStudentNumberError("Usá entre 1 y 32 letras, números o guiones.");
+            return;
+        }
+        setBusyId(pendingStudentNumber.id);
+        setStudentNumberError("");
+        try {
+            await setUserStudentNumber(pendingStudentNumber.id, number);
+            setPendingStudentNumber(null);
+            toast.success("ID de estudiante guardado.");
+            await reload();
+        } catch (err) {
+            const detail = err.response?.data?.student_number;
+            setStudentNumberError(Array.isArray(detail) ? detail[0] : detail || getErrorMessage(err));
+        } finally {
+            setBusyId(null);
+        }
+    };
 
     const { users, count, totalPages, loading, error, reload, page, setPage, pageSize, handlePageSizeChange } =
         useAdminUsers({ search: debouncedSearch, role });
@@ -211,7 +237,7 @@ export const AdminUsersPage = () => {
                             setSearch(value);
                             setPage(1);
                         }}
-                        placeholder="Buscar por nombre, usuario o email..."
+                        placeholder="Buscar por nombre, usuario, email o ID..."
                     />
                 </div>
                 <SelectField
@@ -258,6 +284,12 @@ export const AdminUsersPage = () => {
                                 </p>
                             </>
                         ),
+                    },
+                    {
+                        key: "student_number",
+                        header: "ID de estudiante",
+                        role: "secondary",
+                        render: (u) => u.student_number || "—",
                     },
                     {
                         key: "email",
@@ -341,6 +373,18 @@ export const AdminUsersPage = () => {
                         return [];
                     }
                     return [
+                        ...(u.roles.includes("Student") ? [{
+                            key: "student-number",
+                            label: "Editar ID",
+                            onClick: (row) => {
+                                setPendingStudentNumber(row);
+                                setStudentNumberValue(row.student_number || "");
+                                setStudentNumberError("");
+                            },
+                            disabled: (row) => busyId === row.id,
+                            variant: "outline",
+                            size: "sm",
+                        }] : []),
                         {
                             key: "toggle-active",
                             label: u.is_active ? "Desactivar" : "Activar",
@@ -401,6 +445,23 @@ export const AdminUsersPage = () => {
                         defaultPageSize={9}
                     />
                 </div>
+            )}
+
+            {pendingStudentNumber && (
+                <Modal open title="ID de estudiante" onClose={() => setPendingStudentNumber(null)} size="md">
+                    <form onSubmit={saveStudentNumber} className="p-6 space-y-4">
+                        <p className="text-sm text-gray-600">{formatUser(pendingStudentNumber)}</p>
+                        <label htmlFor="admin-student-number" className="block text-sm font-medium">ID de estudiante</label>
+                        <input id="admin-student-number" value={studentNumberValue}
+                            onChange={(event) => setStudentNumberValue(event.target.value)} maxLength={32}
+                            className="w-full rounded-lg border border-gray-300 px-3 py-2" />
+                        {studentNumberError && <p role="alert" className="text-sm text-red-600">{studentNumberError}</p>}
+                        <div className="flex justify-end gap-3">
+                            <Button type="button" variant="ghost" onClick={() => setPendingStudentNumber(null)}>Cancelar</Button>
+                            <Button type="submit" disabled={busyId === pendingStudentNumber.id}>Guardar</Button>
+                        </div>
+                    </form>
+                </Modal>
             )}
 
             {pendingDeactivate && (

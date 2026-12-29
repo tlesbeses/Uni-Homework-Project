@@ -4,6 +4,7 @@ export const registerSchema = z.object({
     username: z.string().min(3, "Mínimo 3 caracteres"),
     first_name: z.string().min(2, "El nombre es obligatorio"),
     last_name: z.string().min(2, "El apellido es obligatorio"),
+    student_number: z.string().trim().regex(/^[a-zA-Z0-9-]{1,32}$/, "Usá entre 1 y 32 letras, números o guiones"),
     email: z.string().email("Correo inválido"),
     password: z.string().min(6, "Mínimo 6 caracteres"),
     confirmPassword: z.string(),

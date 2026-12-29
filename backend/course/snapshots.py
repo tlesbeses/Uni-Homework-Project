@@ -45,6 +45,7 @@ def _user_brief(user):
     name = f"{user.first_name or user.username} {user.last_name or ''}".strip()
     return {
         "id": user.id,
+        "student_number": user.student_number,
         "username": user.username,
         "first_name": user.first_name,
         "last_name": user.last_name,
@@ -126,6 +127,7 @@ def _build_payload(section):
         "enrollments": [
             {
                 "student_id": e.student_id,
+                "student_number": e.student.student_number,
                 "username": e.student.username,
                 "first_name": e.student.first_name,
                 "last_name": e.student.last_name,

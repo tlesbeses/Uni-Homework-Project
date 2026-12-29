@@ -21,7 +21,7 @@ class UserBriefSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "username", "first_name", "last_name"]
+        fields = ["id", "student_number", "username", "first_name", "last_name"]
 
 
 class CourseBriefSerializer(serializers.ModelSerializer):

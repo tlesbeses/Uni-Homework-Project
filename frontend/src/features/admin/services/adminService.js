@@ -32,6 +32,11 @@ export const setUserRole = async (userId, role) => {
     return response.data;
 };
 
+export const setUserStudentNumber = async (userId, studentNumber) => {
+    const response = await api.patch(`/auth/admin/users/${userId}/`, { student_number: studentNumber });
+    return response.data;
+};
+
 export const resetUserPassword = async (userId, newPassword) => {
     const response = await api.post(
         `/auth/admin/users/${userId}/reset-password/`,

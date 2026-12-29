@@ -14,6 +14,9 @@ export const studentName = (student) =>
         .trim()
         .replace(/\s+/g, " ");
 
+export const studentIdentity = (student) =>
+    student.student_number ? `${studentName(student)} · ID: ${student.student_number}` : studentName(student);
+
 export const studentInitials = (student) => {
     const first = (student.first_name || student.username || "?").trim();
     const last = (student.last_name ?? "").trim();

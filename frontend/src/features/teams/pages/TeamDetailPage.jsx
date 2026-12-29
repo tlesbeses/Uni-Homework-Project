@@ -5,7 +5,7 @@ import { useTeamDetail } from "@/features/teams/hooks/useTeamDetail";
 import { MemberList } from "@/features/teams/components/MemberList";
 import { AddMemberModal } from "@/features/teams/components/AddMemberModal";
 import { EditTeamModal } from "@/features/teams/components/EditTeamModal";
-import { formatUser } from "@/features/teams/utils/formatUser";
+import { formatStudent } from "@/features/teams/utils/formatUser";
 import { Button } from "@/shared/components/ui/Button";
 
 export const TeamDetailPage = () => {
@@ -64,7 +64,7 @@ export const TeamDetailPage = () => {
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
                         <span className="text-xs font-medium uppercase tracking-wide px-2 py-1 rounded-full bg-indigo-50 text-indigo-600">
-                            Líder: {formatUser(team.leader)}
+                            Líder: {formatStudent(team.leader)}
                         </span>
                         {canManage && (
                             <button

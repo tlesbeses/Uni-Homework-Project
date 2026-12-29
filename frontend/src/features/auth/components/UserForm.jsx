@@ -1,12 +1,15 @@
 import { InputField } from "@/shared/components/ui/InputField";
 import { Button } from "@/shared/components/ui/Button";
 import { useUserForm } from "../hooks/useUserForm";
+import { useAuth } from "../providers/AuthProvider";
 
 export const UserForm = () => {
+    const { user, isStudent } = useAuth();
     const { register, handleSubmit, errors, isSubmitting, serverError, onSubmit } = useUserForm();
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="p-8 space-y-3" noValidate>
+            {isStudent && user?.student_number && <p className="text-sm text-gray-600">ID de estudiante: {user.student_number}</p>}
 
             <InputField
                 label="Nombre de usuario"

@@ -4,7 +4,7 @@ import { InputField } from "@/shared/components/ui/InputField";
 import { SelectField } from "@/shared/components/ui/SelectField";
 import { Modal } from "@/shared/components/ui/Modal";
 import { Button } from "@/shared/components/ui/Button";
-import { formatUser } from "@/features/teams/utils/formatUser";
+import { formatStudent } from "@/features/teams/utils/formatUser";
 
 const sectionLabel = (section) =>
     section ? `${section.course?.title ?? "Curso"} — ${section.name}` : "";
@@ -147,7 +147,7 @@ export const CreateTeamModal = ({
                                         key={enrollment.student.id}
                                         value={enrollment.student.id}
                                     >
-                                        {formatUser(enrollment.student)}
+                                        {formatStudent(enrollment.student)}
                                     </option>
                                 ))}
                             </SelectField>

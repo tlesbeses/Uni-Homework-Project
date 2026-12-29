@@ -59,6 +59,11 @@ export const updateUserProfile = async (userData) => {
     return response.data;
 };
 
+export const setStudentNumber = async (studentNumber) => {
+    const response = await api.patch("/auth/users/me/", { student_number: studentNumber });
+    return response.data;
+};
+
 // Sella la aceptación de la versión vigente de los Términos y Condiciones
 // (para usuarios ya registrados cuando se publica una versión nueva).
 export const acceptTerms = async () => {

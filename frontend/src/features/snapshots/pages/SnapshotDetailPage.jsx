@@ -111,6 +111,12 @@ export const SnapshotDetailPage = () => {
             ),
         },
         {
+            key: "student_number",
+            header: "ID de estudiante",
+            role: "secondary",
+            render: (student) => student.student_number || "—",
+        },
+        {
             key: "username",
             header: "Usuario",
             role: "secondary",
@@ -221,6 +227,7 @@ export const SnapshotDetailPage = () => {
                     <span className="text-gray-600">
                         {student?.first_name || student?.username}{" "}
                         {student?.last_name}
+                        {student?.student_number ? ` · ID: ${student.student_number}` : ""}
                     </span>
                 );
             },
@@ -361,7 +368,7 @@ export const SnapshotDetailPage = () => {
                                 {group.name}
                             </p>
                             <p className="text-sm text-gray-500">
-                                Líder: {group.leader?.name ?? "—"}
+                                Líder: {group.leader?.name ?? "—"}{group.leader?.student_number ? ` · ID: ${group.leader.student_number}` : ""}
                             </p>
                             <div className="mt-2 flex flex-wrap gap-1">
                                 {group.members?.map((member) => (
@@ -369,7 +376,7 @@ export const SnapshotDetailPage = () => {
                                         key={member.id}
                                         className="inline-flex items-center rounded-full bg-indigo-50 text-indigo-700 px-2.5 py-0.5 text-xs font-medium"
                                     >
-                                        {member.name}
+                                        {member.name}{member.student_number ? ` · ID: ${member.student_number}` : ""}
                                     </span>
                                 ))}
                             </div>

@@ -675,6 +675,7 @@ class SectionViewSet(viewsets.ModelViewSet):
             final_score = final_scores.get(enrollment.student_id)
             students.append({
                 "id": student.id,
+                "student_number": student.student_number,
                 "name": name,
                 "grades": grades_map,
                 "total": round(total, 2),
@@ -781,6 +782,7 @@ class SectionSnapshotViewSet(viewsets.ReadOnlyModelViewSet):
             students.append(
                 {
                     "id": enrollment["student_id"],
+                    "student_number": enrollment.get("student_number"),
                     "name": (
                         f"{enrollment['first_name'] or enrollment['username']} "
                         f"{enrollment['last_name'] or ''}".strip()

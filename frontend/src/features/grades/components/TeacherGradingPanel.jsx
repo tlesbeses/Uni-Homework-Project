@@ -351,7 +351,7 @@ export const TeacherGradingPanel = () => {
             return true;
         }
         return (team.members ?? []).some((m) => {
-            const name = studentName(m.student).toLowerCase();
+            const name = `${studentName(m.student)} ${m.student.student_number || ""}`.toLowerCase();
             return words.every((w) => name.includes(w));
         });
     });

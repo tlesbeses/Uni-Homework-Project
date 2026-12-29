@@ -614,6 +614,8 @@ class SectionGradesExportTests(GradingAPITestCase):
 
     def setUp(self):
         super().setUp()
+        self.student.student_number = "STU-2001"
+        self.student.save(update_fields=["student_number"])
         self.section = self.get_section(self.course)
         self.ungraded_student = self.create_user("ungraded_student")
         self.enroll(self.ungraded_student, self.course)
@@ -660,19 +662,20 @@ class SectionGradesExportTests(GradingAPITestCase):
         self.assertEqual(sheet["B2"].value, "Default")
         self.assertEqual(
             [cell.value for cell in sheet[4]],
-            ["Estudiante", "Homework 1", "Total", "Nota final"],
+            ["Estudiante", "ID de estudiante", "Homework 1", "Total", "Nota final"],
         )
         self.assertEqual(
             [cell.value for cell in sheet[5]],
-            [None, "Acum. P1", None, None],
+            [None, None, "Acum. P1", None, None],
         )
         rows = {row[0].value: row for row in sheet.iter_rows(min_row=6)}
         student_row = rows[self.student.username]
         student2_row = rows[self.student2.username]
-        self.assertEqual(student_row[1].value, 95.0)
+        self.assertEqual(student_row[1].value, "STU-2001")
         self.assertEqual(student_row[2].value, 95.0)
-        self.assertEqual(student2_row[1].value, 80.0)
+        self.assertEqual(student_row[3].value, 95.0)
         self.assertEqual(student2_row[2].value, 80.0)
+        self.assertEqual(student2_row[3].value, 80.0)
         self.assertNotIn(self.unapproved_student.username, rows)
 
     def test_total_sums_only_existing_grades(self):
@@ -685,8 +688,8 @@ class SectionGradesExportTests(GradingAPITestCase):
         sheet = workbook.active
         rows = {row[0].value: row for row in sheet.iter_rows(min_row=6)}
         ungraded_row = rows[self.ungraded_student.username]
-        self.assertIsNone(ungraded_row[1].value)
-        self.assertEqual(ungraded_row[2].value, 0)
+        self.assertIsNone(ungraded_row[2].value)
+        self.assertEqual(ungraded_row[3].value, 0)
 
     def test_other_teacher_cannot_export(self):
         self.authenticate(self.other_teacher)
@@ -720,13 +723,14 @@ class SectionGradesExportTests(GradingAPITestCase):
         rows = list(csv.reader(StringIO(text)))
         self.assertEqual(rows[0], ["Curso:", "Math 101"])
         self.assertEqual(rows[1], ["Grupo:", "Default"])
-        self.assertEqual(rows[3], ["Estudiante", "Homework 1", "Total", "Nota final"])
-        self.assertEqual(rows[4], ["", "Acum. P1", "", ""])
+        self.assertEqual(rows[3], ["Estudiante", "ID de estudiante", "Homework 1", "Total", "Nota final"])
+        self.assertEqual(rows[4], ["", "", "Acum. P1", "", ""])
         by_student = {row[0]: row for row in rows[5:]}
-        self.assertEqual(by_student[self.student.username][1], "95.0")
+        self.assertEqual(by_student[self.student.username][1], "STU-2001")
         self.assertEqual(by_student[self.student.username][2], "95.0")
-        self.assertEqual(by_student[self.ungraded_student.username][1], "20.0")
+        self.assertEqual(by_student[self.student.username][3], "95.0")
         self.assertEqual(by_student[self.ungraded_student.username][2], "20.0")
+        self.assertEqual(by_student[self.ungraded_student.username][3], "20.0")
         self.assertNotIn(self.unapproved_student.username, by_student)
 
     def test_csv_has_empty_cell_and_zero_total_for_ungraded_student(self):
@@ -739,8 +743,8 @@ class SectionGradesExportTests(GradingAPITestCase):
         rows = list(csv.reader(StringIO(text)))
         by_student = {row[0]: row for row in rows[5:]}
         ungraded_row = by_student[self.ungraded_student.username]
-        self.assertEqual(ungraded_row[1], "")
-        self.assertEqual(ungraded_row[2], "0.0")
+        self.assertEqual(ungraded_row[2], "")
+        self.assertEqual(ungraded_row[3], "0.0")
 
     def test_csv_sanitizes_formula_like_titles(self):
         Assignment.objects.create(
@@ -805,6 +809,7 @@ class SectionGradesExportTests(GradingAPITestCase):
             [cell.value for cell in sheet[4]],
             [
                 "Estudiante",
+                "ID de estudiante",
                 "P1 Acum",
                 "P1 Exam",
                 "Total",
@@ -815,7 +820,7 @@ class SectionGradesExportTests(GradingAPITestCase):
         )
         self.assertEqual(
             [cell.value for cell in sheet[5]],
-            [None, "Acum. P1", "Exam. P1", None, None, None, None],
+            [None, None, "Acum. P1", "Exam. P1", None, None, None, None],
         )
 
     def test_csv_has_parcial_columns_when_ponderacion_enabled(self):
@@ -846,6 +851,7 @@ class SectionGradesExportTests(GradingAPITestCase):
             rows[3],
             [
                 "Estudiante",
+                "ID de estudiante",
                 "P1 Acum",
                 "Total",
                 "Parcial 1",
@@ -853,7 +859,7 @@ class SectionGradesExportTests(GradingAPITestCase):
                 "Nota final",
             ],
         )
-        self.assertEqual(rows[4], ["", "Acum. P1", "", "", "", ""])
+        self.assertEqual(rows[4], ["", "", "Acum. P1", "", "", "", ""])
 
 class WeightedFinalGradeTests(GradingAPITestCase):
     """final_grade_for_student computes the average over available points."""

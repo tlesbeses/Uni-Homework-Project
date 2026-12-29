@@ -34,6 +34,7 @@ const snapshot = {
         enrollments: [
             {
                 student_id: 7,
+                student_number: "STU-3001",
                 username: "ana",
                 first_name: "Ana",
                 last_name: "Pez",
@@ -123,6 +124,7 @@ describe("SnapshotDetailPage", () => {
             .map((th) => th.textContent.trim());
         expect(studentHeaders).toEqual([
             "Nombre",
+            "ID de estudiante",
             "Usuario",
             "Estado",
             "Nota final",
@@ -133,6 +135,7 @@ describe("SnapshotDetailPage", () => {
                 "Ana Pez"
             )
         ).toBeInTheDocument();
+        expect(screen.getByText("STU-3001")).toBeInTheDocument();
         expect(screen.getByText("90%")).toBeInTheDocument();
         expect(screen.getByText("Aprobado")).toBeInTheDocument();
         expect(

@@ -1,6 +1,10 @@
 import threading
 import unittest
+import csv
 from decimal import Decimal
+from io import BytesIO, StringIO
+
+from openpyxl import load_workbook
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
@@ -1362,6 +1366,8 @@ class SectionSnapshotTests(BaseCourseTestCase):
         self.assertEqual(response.data["count"], 1)
 
     def test_exports_from_snapshot(self):
+        self.student.student_number = "STU-3001"
+        self.student.save(update_fields=["student_number"])
         self.client.force_authenticate(self.teacher)
         self.client.delete(f"/api/sections/{self.section.id}/")
         snapshot_id = SectionSnapshot.objects.get().id
@@ -1369,6 +1375,9 @@ class SectionSnapshotTests(BaseCourseTestCase):
         xlsx = self.client.get(f"/api/snapshots/{snapshot_id}/export-grades/")
         self.assertEqual(xlsx.status_code, status.HTTP_200_OK)
         self.assertEqual(xlsx.content[:2], b"PK")
+        sheet = load_workbook(BytesIO(xlsx.content)).active
+        self.assertEqual(sheet["B4"].value, "ID de estudiante")
+        self.assertEqual(sheet["B6"].value, "STU-3001")
 
         csv_response = self.client.get(
             f"/api/snapshots/{snapshot_id}/export-grades-csv/"
@@ -1376,6 +1385,8 @@ class SectionSnapshotTests(BaseCourseTestCase):
         self.assertEqual(csv_response.status_code, status.HTTP_200_OK)
         body = csv_response.content.decode("utf-8")
         self.assertIn("Estudiante", body)
+        self.assertIn("ID de estudiante", body)
+        self.assertIn("STU-3001", body)
         self.assertIn("80", body)
 
         report = self.client.get(f"/api/snapshots/{snapshot_id}/grades-report/")
@@ -1386,6 +1397,24 @@ class SectionSnapshotTests(BaseCourseTestCase):
         self.assertEqual(report.data["assignments"][0]["category"], "ACUMULADO")
         self.assertEqual(report.data["assignments"][0]["parcial"], "PRIMERO")
         self.assertEqual(report.data["students"][0]["total"], 80.0)
+        self.assertEqual(report.data["students"][0]["student_number"], "STU-3001")
+
+    def test_older_snapshot_without_student_number_exports_blank(self):
+        self.client.force_authenticate(self.teacher)
+        self.client.delete(f"/api/sections/{self.section.id}/")
+        snapshot = SectionSnapshot.objects.get()
+        for enrollment in snapshot.payload["enrollments"]:
+            enrollment.pop("student_number", None)
+        snapshot.save(update_fields=["payload"])
+
+        csv_response = self.client.get(
+            f"/api/snapshots/{snapshot.id}/export-grades-csv/"
+        )
+        rows = list(csv.reader(StringIO(csv_response.content.decode("utf-8-sig"))))
+        self.assertEqual(rows[3][1], "ID de estudiante")
+        self.assertEqual(rows[5][1], "")
+        report = self.client.get(f"/api/snapshots/{snapshot.id}/grades-report/")
+        self.assertIsNone(report.data["students"][0]["student_number"])
 
     def test_grades_report_assignments_include_category_and_parcial(self):
         self.client.force_authenticate(self.teacher)

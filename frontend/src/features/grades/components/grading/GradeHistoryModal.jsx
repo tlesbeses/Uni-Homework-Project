@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Modal } from "@/shared/components/ui/Modal";
 import { getGradeHistory } from "@/features/grades/services/gradeService";
 import { queryKeys } from "@/lib/queryKeys";
-import { studentName } from "@/features/grades/components/grading/gradingUtils";
+import { studentIdentity } from "@/features/grades/components/grading/gradingUtils";
 
 export const GradeHistoryModal = ({
     student,
@@ -31,7 +31,7 @@ export const GradeHistoryModal = ({
             <div className="flex items-start justify-between gap-3 px-6 py-4 border-b border-gray-100">
                 <div>
                     <h3 className="text-base font-bold text-gray-800">
-                        Historial de {studentName(student)}
+                        Historial de {studentIdentity(student)}
                     </h3>
                     <p className="text-sm text-gray-500 mt-0.5">
                         {assignment?.title} — {maxScore} puntos

@@ -1,5 +1,6 @@
 import { StatusBadge } from "@/features/courses/components/StatusBadge";
 import { Button } from "@/shared/components/ui/Button";
+import { formatStudent } from "@/features/teams/utils/formatUser";
 
 export const EnrollmentList = ({
     enrollments,
@@ -14,7 +15,7 @@ export const EnrollmentList = ({
     return (
         <ul className="divide-y divide-gray-100">
             {(enrollments ?? []).map((enrollment) => {
-                const studentName = enrollment.student?.username ?? "Desconocido";
+                const studentName = formatStudent(enrollment.student);
                 const pending = enrollment.status === "PENDING";
                 const busy = updatingId === enrollment.id;
 

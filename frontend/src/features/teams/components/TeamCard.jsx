@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { formatUser } from "@/features/teams/utils/formatUser";
+import { formatStudent } from "@/features/teams/utils/formatUser";
 import { Button } from "@/shared/components/ui/Button";
 
 export const TeamCard = ({
@@ -57,7 +57,7 @@ export const TeamCard = ({
         </span>
       </div>
 
-      <p className="text-sm text-gray-500">Líder: {formatUser(team.leader)}</p>
+      <p className="text-sm text-gray-500">Líder: {formatStudent(team.leader)}</p>
 
       <div className="flex items-center justify-between mt-auto pt-2 border-t border-gray-100">
         <Link

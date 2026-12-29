@@ -302,7 +302,7 @@ export const GradesReportPage = () => {
         const q = search.trim().toLowerCase();
         let list = report.students;
         if (q) {
-            list = list.filter((s) => s.name.toLowerCase().includes(q));
+            list = list.filter((s) => s.name.toLowerCase().includes(q) || s.student_number?.toLowerCase().includes(q));
         }
         const sorted = [...list];
         sorted.sort((a, b) => {
@@ -384,7 +384,7 @@ export const GradesReportPage = () => {
                 role: "primary",
                 render: (student) => (
                     <span className="font-medium text-gray-800 whitespace-nowrap">
-                        {student.name}
+                        {student.name}{student.student_number ? ` · ID: ${student.student_number}` : ""}
                     </span>
                 ),
             },

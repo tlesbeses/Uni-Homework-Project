@@ -3,6 +3,7 @@ import { Navbar } from '@/shared/components/Navbar';
 import { InstallBanner } from '@/shared/components/InstallBanner';
 import { ImpersonationBanner } from '@/features/auth/components/ImpersonationBanner';
 import { TermsReacceptModal } from '@/features/legal/components/TermsReacceptModal';
+import { StudentNumberModal } from '@/features/auth/components/StudentNumberModal';
 
 export default function AppLayout() {
 
@@ -28,6 +29,7 @@ export default function AppLayout() {
             </footer>
             <InstallBanner />
             <TermsReacceptModal />
+            <StudentNumberModal />
         </div>
     );
 }

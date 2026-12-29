@@ -133,7 +133,7 @@ def build_section_grades_workbook(*, section) -> bytes:
         else {}
     )
 
-    total_column = len(assignments) + 2
+    total_column = len(assignments) + 3
     if ponderacion_enabled:
         parcial1_column = total_column + 1
         parcial2_column = total_column + 2
@@ -143,6 +143,7 @@ def build_section_grades_workbook(*, section) -> bytes:
 
     headers = [
         "Estudiante",
+        "ID de estudiante",
         *[_sanitize(a.title) for a in assignments],
         "Total",
     ]
@@ -153,7 +154,7 @@ def build_section_grades_workbook(*, section) -> bytes:
     for column_index, header in enumerate(headers, start=1):
         sheet.cell(row=HEADER_ROW, column=column_index, value=header).font = bold
 
-    for assignment_offset, assignment in enumerate(assignments, start=2):
+    for assignment_offset, assignment in enumerate(assignments, start=3):
         sheet.cell(
             row=HEADER_ROW + 1,
             column=assignment_offset,
@@ -163,8 +164,9 @@ def build_section_grades_workbook(*, section) -> bytes:
     for offset, enrollment in enumerate(enrollments, start=1):
         row = HEADER_ROW + 1 + offset
         sheet.cell(row=row, column=1, value=_student_label(enrollment))
+        sheet.cell(row=row, column=2, value=_sanitize(enrollment.student.student_number or ""))
         total = 0.0
-        for assignment_offset, assignment in enumerate(assignments, start=2):
+        for assignment_offset, assignment in enumerate(assignments, start=3):
             score = scores_by_pair.get((enrollment.student_id, assignment.id))
             if score is None:
                 continue
@@ -192,7 +194,8 @@ def build_section_grades_workbook(*, section) -> bytes:
             sheet.cell(row=row, column=final_column, value=round(float(final_score), 2))
 
     sheet.column_dimensions["A"].width = 28
-    for column_index in range(2, final_column + 1):
+    sheet.column_dimensions["B"].width = 20
+    for column_index in range(3, final_column + 1):
         sheet.column_dimensions[get_column_letter(column_index)].width = 16
 
     buffer = io.BytesIO()
@@ -235,6 +238,7 @@ def build_section_grades_csv(*, section) -> bytes:
 
     header_row = [
         "Estudiante",
+        "ID de estudiante",
         *[_sanitize(a.title) for a in assignments],
         "Total",
     ]
@@ -245,6 +249,7 @@ def build_section_grades_csv(*, section) -> bytes:
     writer.writerow(header_row)
 
     badge_row = [
+        "",
         "",
         *[
             _assignment_partial_label(a.category, a.parcial)
@@ -258,7 +263,7 @@ def build_section_grades_csv(*, section) -> bytes:
     writer.writerow(badge_row)
 
     for enrollment in enrollments:
-        row = [_student_label(enrollment)]
+        row = [_student_label(enrollment), _sanitize(enrollment.student.student_number or "")]
         total = 0.0
         for assignment in assignments:
             score = scores_by_pair.get((enrollment.student_id, assignment.id))
@@ -337,6 +342,7 @@ def build_section_snapshot_workbook(payload) -> bytes:
 
     headers = [
         "Estudiante",
+        "ID de estudiante",
         *[_sanitize(a["title"]) for a in assignments],
         "Total",
         "Nota final",
@@ -344,7 +350,7 @@ def build_section_snapshot_workbook(payload) -> bytes:
     for column_index, header in enumerate(headers, start=1):
         sheet.cell(row=HEADER_ROW, column=column_index, value=header).font = bold
 
-    for assignment_offset, assignment in enumerate(assignments, start=2):
+    for assignment_offset, assignment in enumerate(assignments, start=3):
         sheet.cell(
             row=HEADER_ROW + 1,
             column=assignment_offset,
@@ -353,13 +359,14 @@ def build_section_snapshot_workbook(payload) -> bytes:
             ),
         )
 
-    total_column = len(assignments) + 2
+    total_column = len(assignments) + 3
     final_column = total_column + 1
     for offset, enrollment in enumerate(enrollments, start=1):
         row = HEADER_ROW + 1 + offset
         sheet.cell(row=row, column=1, value=_snapshot_student_label(enrollment))
+        sheet.cell(row=row, column=2, value=_sanitize(enrollment.get("student_number") or ""))
         total = 0.0
-        for assignment_offset, assignment in enumerate(assignments, start=2):
+        for assignment_offset, assignment in enumerate(assignments, start=3):
             score = scores_by_pair.get(
                 (enrollment["student_id"], assignment["id"])
             )
@@ -373,7 +380,8 @@ def build_section_snapshot_workbook(payload) -> bytes:
             sheet.cell(row=row, column=final_column, value=round(float(final_score), 2))
 
     sheet.column_dimensions["A"].width = 28
-    for column_index in range(2, final_column + 1):
+    sheet.column_dimensions["B"].width = 20
+    for column_index in range(3, final_column + 1):
         sheet.column_dimensions[get_column_letter(column_index)].width = 16
 
     buffer = io.BytesIO()
@@ -397,6 +405,7 @@ def build_section_snapshot_csv(payload) -> bytes:
     writer.writerow(
         [
             "Estudiante",
+            "ID de estudiante",
             *[_sanitize(a["title"]) for a in assignments],
             "Total",
             "Nota final",
@@ -404,6 +413,7 @@ def build_section_snapshot_csv(payload) -> bytes:
     )
     writer.writerow(
         [
+            "",
             "",
             *[
                 _assignment_partial_label(
@@ -417,7 +427,7 @@ def build_section_snapshot_csv(payload) -> bytes:
     )
 
     for enrollment in enrollments:
-        row = [_snapshot_student_label(enrollment)]
+        row = [_snapshot_student_label(enrollment), _sanitize(enrollment.get("student_number") or "")]
         total = 0.0
         for assignment in assignments:
             score = scores_by_pair.get(

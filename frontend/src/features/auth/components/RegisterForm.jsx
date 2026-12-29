@@ -49,6 +49,14 @@ export const RegisterForm = () => {
             />
 
             <InputField
+                label="ID de estudiante"
+                name="student_number"
+                register={register}
+                error={errors.student_number?.message}
+                placeholder="Tu ID de estudiante"
+            />
+
+            <InputField
                 label="Correo electrónico"
                 name="email"
                 type="email"

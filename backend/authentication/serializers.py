@@ -1,4 +1,5 @@
 from rest_framework import serializers
+import re
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -8,6 +9,18 @@ from djoser.serializers import UserCreateSerializer as DjoserUserCreateSerialize
 from authentication.models import ErrorLog, EventLog
 
 User = get_user_model()
+
+
+def normalize_student_number(value, *, user=None):
+    value = value.strip().upper() if isinstance(value, str) else ""
+    if not re.fullmatch(r"[A-Z0-9-]{1,32}", value):
+        raise serializers.ValidationError("Usá entre 1 y 32 letras, números o guiones.")
+    matches = User.objects.filter(student_number=value)
+    if user is not None and user.pk:
+        matches = matches.exclude(pk=user.pk)
+    if matches.exists():
+        raise serializers.ValidationError("Este ID de estudiante ya está registrado.")
+    return value
 
 class LoginUserSerializer(serializers.ModelSerializer):
     roles = serializers.SerializerMethodField()
@@ -19,6 +32,7 @@ class LoginUserSerializer(serializers.ModelSerializer):
         model = get_user_model()
         fields = (
             "id",
+            "student_number",
             "username",
             "first_name",
             "last_name",
@@ -90,6 +104,7 @@ class UserCreateSerializer(DjoserUserCreateSerializer):
         # Agregamos first_name y last_name para que Djoser los capture del JSON
         fields = (
             'id',
+            'student_number',
             'username',
             'email',
             'first_name',
@@ -106,6 +121,12 @@ class UserCreateSerializer(DjoserUserCreateSerializer):
         if self.fields.get("email"):
             self.fields["email"].required = True
             self.fields["email"].allow_blank = False
+        self.fields["student_number"].required = True
+        self.fields["student_number"].allow_null = False
+        self.fields["student_number"].allow_blank = False
+
+    def validate_student_number(self, value):
+        return normalize_student_number(value)
 
     def validate(self, attrs):
         # Djoser construye ``User(**attrs)`` dentro de su validate, así que
@@ -166,8 +187,18 @@ class UserSerializer(DjoserUserSerializer):
 
     class Meta(DjoserUserSerializer.Meta):
         model = User
-        fields = ('id', 'username', 'email', 'first_name', 'last_name', 'is_staff', 'is_superuser', 'is_active', 'roles', 'permissions', 'admin_panel_enabled', 'terms_accepted_at', 'terms_version', 'terms_current_version')
+        fields = ('id', 'student_number', 'username', 'email', 'first_name', 'last_name', 'is_staff', 'is_superuser', 'is_active', 'roles', 'permissions', 'admin_panel_enabled', 'terms_accepted_at', 'terms_version', 'terms_current_version')
         read_only_fields = ('is_staff', 'is_superuser', 'is_active', 'terms_accepted_at', 'terms_version',)
+
+    def validate_student_number(self, value):
+        user = self.instance
+        if user.student_number:
+            if value == user.student_number:
+                return value
+            raise serializers.ValidationError("Solo un administrador puede cambiar el ID de estudiante.")
+        if not user.groups.filter(name="Student").exists():
+            raise serializers.ValidationError("Solo los estudiantes pueden registrar un ID.")
+        return normalize_student_number(value, user=user)
 
     def get_roles(self, obj):
         return [group.name for group in obj.groups.all()]
@@ -191,6 +222,7 @@ class AdminUserSerializer(serializers.ModelSerializer):
         model = User
         fields = (
             "id",
+            "student_number",
             "username",
             "email",
             "first_name",

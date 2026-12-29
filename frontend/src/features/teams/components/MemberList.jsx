@@ -1,4 +1,4 @@
-import { formatUser } from "@/features/teams/utils/formatUser";
+import { formatStudent } from "@/features/teams/utils/formatUser";
 import { Button } from "@/shared/components/ui/Button";
 
 export const MemberList = ({
@@ -30,7 +30,7 @@ export const MemberList = ({
                     >
                         <div>
                             <p className="text-sm font-medium text-gray-800">
-                                {formatUser(member.student)}
+                                {formatStudent(member.student)}
                             </p>
                             {isLeader && (
                                 <span className="text-xs font-semibold text-amber-600">

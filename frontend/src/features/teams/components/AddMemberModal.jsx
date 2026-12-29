@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAddMemberForm } from "@/features/teams/hooks/useAddMemberForm";
 import { getAvailableStudents } from "@/features/teams/services/teamService";
-import { formatUser } from "@/features/teams/utils/formatUser";
+import { formatStudent } from "@/features/teams/utils/formatUser";
 import { Button } from "@/shared/components/ui/Button";
 import { SelectField } from "@/shared/components/ui/SelectField";
 import { Modal } from "@/shared/components/ui/Modal";
@@ -73,7 +73,7 @@ export const AddMemberModal = ({ team, open, onClose, onAdded }) => {
                                 key={enrollment.student.id}
                                 value={enrollment.student.id}
                             >
-                                {formatUser(enrollment.student)}
+                                {formatStudent(enrollment.student)}
                             </option>
                         ))}
                     </SelectField>

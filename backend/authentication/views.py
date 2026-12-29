@@ -45,6 +45,7 @@ from .serializers import (
     EventLogSerializer,
     LoginSerializer,
     UserSerializer,
+    normalize_student_number,
 )
 from .services import (
     export_events_csv,
@@ -402,7 +403,7 @@ class AdminUserViewSet(viewsets.ModelViewSet):
     permission_classes = [IsSuperuser]
     serializer_class = AdminUserSerializer
     filter_backends = [SearchFilter]
-    search_fields = ["username", "email", "first_name", "last_name"]
+    search_fields = ["username", "email", "first_name", "last_name", "student_number"]
     http_method_names = ["get", "patch", "post", "head", "options"]
     throttle_classes = [AdminThrottle]
 
@@ -423,6 +424,17 @@ class AdminUserViewSet(viewsets.ModelViewSet):
 
         is_active_before = instance.is_active
         role_before = _get_user_role(instance)
+        student_number_before = instance.student_number
+
+        if "student_number" in request.data:
+            number = request.data["student_number"]
+            if number in (None, ""):
+                instance.student_number = None
+            else:
+                try:
+                    instance.student_number = normalize_student_number(number, user=instance)
+                except ValidationError as exc:
+                    raise ValidationError({"student_number": exc.detail}) from exc
 
         if "is_active" in request.data:
             value = request.data["is_active"]
@@ -458,6 +470,11 @@ class AdminUserViewSet(viewsets.ModelViewSet):
         role_after = _get_user_role(instance)
         if role_after != role_before:
             changes["role"] = {"from": role_before, "to": role_after}
+        if instance.student_number != student_number_before:
+            changes["student_number"] = {
+                "from": student_number_before,
+                "to": instance.student_number,
+            }
 
         if changes:
             log_event(

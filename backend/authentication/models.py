@@ -5,6 +5,7 @@ from django.db import models
 
 
 class User(AbstractUser):
+    student_number = models.CharField(max_length=32, unique=True, null=True, blank=True)
     email = models.EmailField(
         unique=True,
         null=True,

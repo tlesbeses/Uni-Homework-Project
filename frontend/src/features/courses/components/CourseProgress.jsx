@@ -111,7 +111,7 @@ const studentColumns = [
         role: "primary",
         render: (student) => (
             <span className="font-medium text-gray-800">
-                {student.name}
+                {student.name}{student.student_number ? ` · ID: ${student.student_number}` : ""}
             </span>
         ),
     },

@@ -35,6 +35,7 @@ const validValues = {
     username: "pepin",
     first_name: "Pepe",
     last_name: "Perez",
+    student_number: "STU-1001",
     email: "pepe@example.com",
     password: "clave123",
     confirmPassword: "clave123",
@@ -47,6 +48,7 @@ async function fillForm(user) {
     );
     await user.type(screen.getByLabelText("Nombre"), validValues.first_name);
     await user.type(screen.getByLabelText("Apellido"), validValues.last_name);
+    await user.type(screen.getByLabelText("ID de estudiante"), validValues.student_number);
     await user.type(screen.getByLabelText("Correo electrónico"), validValues.email);
     await user.type(screen.getByLabelText("Contraseña"), validValues.password);
     await user.type(
@@ -84,6 +86,7 @@ describe("RegisterPage", () => {
         );
         await user.type(screen.getByLabelText("Nombre"), validValues.first_name);
         await user.type(screen.getByLabelText("Apellido"), validValues.last_name);
+        await user.type(screen.getByLabelText("ID de estudiante"), validValues.student_number);
         await user.type(
             screen.getByLabelText("Correo electrónico"),
             validValues.email
@@ -136,6 +139,7 @@ describe("RegisterPage", () => {
                 username: "pepin",
                 first_name: "Pepe",
                 last_name: "Perez",
+                student_number: "STU-1001",
                 email: "pepe@example.com",
                 password: "clave123",
                 accept_terms: true,

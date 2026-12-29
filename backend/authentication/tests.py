@@ -94,6 +94,30 @@ class AdminUserListTests(BaseAdminTestCase):
         response = self.client.get("/auth/admin/users/")
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
+    def test_admin_can_search_and_correct_student_number(self):
+        self.client.force_authenticate(self.admin)
+        response = self.client.patch(
+            f"/auth/admin/users/{self.student.id}/",
+            {"student_number": "stu-0042"}, format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["student_number"], "STU-0042")
+        results = self.client.get("/auth/admin/users/", {"search": "STU-0042"})
+        self.assertEqual(results.data["count"], 1)
+        self.assertEqual(results.data["results"][0]["id"], self.student.id)
+
+    def test_admin_cannot_assign_duplicate_student_number(self):
+        self.student.student_number = "STU-0042"
+        self.student.save(update_fields=["student_number"])
+        other = User.objects.create_user(username="another", password="pass")
+        self.client.force_authenticate(self.admin)
+        response = self.client.patch(
+            f"/auth/admin/users/{other.id}/",
+            {"student_number": "stu-0042"}, format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("student_number", response.data)
+
     def test_anonymous_forbidden(self):
         response = self.client.get("/auth/admin/users/")
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
@@ -1328,6 +1352,7 @@ class AccountFlowTests(APITestCase):
             "email": "nuevo@example.com",
             "first_name": "Nuevo",
             "last_name": "Estudiante",
+            "student_number": "STU-1001",
             "password": "StrongPass123",
             "accept_terms": True,
         }
@@ -1346,6 +1371,27 @@ class AccountFlowTests(APITestCase):
         self.assertIn("Student", list(user.groups.values_list("name", flat=True)))
         self.assertNotEqual(user.password, "StrongPass123")
         self.assertTrue(user.check_password("StrongPass123"))
+        self.assertEqual(user.student_number, "STU-1001")
+
+    def test_registration_requires_unique_student_number(self):
+        missing = self._register(student_number="")
+        self.assertEqual(missing.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("student_number", missing.data)
+        self.assertEqual(self._register().status_code, status.HTTP_201_CREATED)
+        duplicate = self._register(username="another", email="another@example.com", student_number="stu-1001")
+        self.assertEqual(duplicate.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("student_number", duplicate.data)
+
+    def test_existing_student_can_add_number_once(self):
+        user = User.objects.create_user(username="existing", password="pass")
+        self.client.force_authenticate(user)
+        response = self.client.patch("/auth/users/me/", {"student_number": "stu-0099"}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["student_number"], "STU-0099")
+        changed = self.client.patch("/auth/users/me/", {"student_number": "STU-0100"}, format="json")
+        self.assertEqual(changed.status_code, status.HTTP_400_BAD_REQUEST)
+        user.refresh_from_db()
+        self.assertEqual(user.student_number, "STU-0099")
 
     def test_register_user_can_login_after_activation(self):
         self._register()
@@ -1473,6 +1519,7 @@ class TermsAcceptanceTests(APITestCase):
             "email": "nuevo@example.com",
             "first_name": "Nuevo",
             "last_name": "Estudiante",
+            "student_number": "STU-1001",
             "password": "StrongPass123",
             "accept_terms": True,
         }
@@ -1592,6 +1639,7 @@ class AccountActivationTests(APITestCase):
             "email": "nuevo@example.com",
             "first_name": "Nuevo",
             "last_name": "Estudiante",
+            "student_number": "STU-1001",
             "password": "StrongPass123",
             "accept_terms": True,
         }
@@ -1868,6 +1916,7 @@ class RequireVerificationDisabledTests(APITestCase):
                 "email": "directo@example.com",
                 "first_name": "Directo",
                 "last_name": "Usuario",
+                "student_number": "STU-1002",
                 "password": "StrongPass123",
                 "accept_terms": True,
             },
@@ -2036,6 +2085,7 @@ class EmailFailureCaptureTests(APITestCase):
                     "email": "nuevofallo@example.com",
                     "first_name": "Nuevo",
                     "last_name": "Fallo",
+                    "student_number": "STU-1003",
                     "password": "StrongPass123",
                     "accept_terms": True,
                 },
@@ -2071,6 +2121,7 @@ class EmailFailureCaptureTests(APITestCase):
                 "email": "activafallo@example.com",
                 "first_name": "Activa",
                 "last_name": "Fallo",
+                "student_number": "STU-1004",
                 "password": "StrongPass123",
                 "accept_terms": True,
             },

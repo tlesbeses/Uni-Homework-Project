@@ -1,7 +1,7 @@
 import { Button } from "@/shared/components/ui/Button";
 import {
     studentInitials,
-    studentName,
+    studentIdentity,
 } from "@/features/grades/components/grading/gradingUtils";
 
 export const MemberRow = ({
@@ -32,7 +32,7 @@ export const MemberRow = ({
                     {studentInitials(student)}
                 </span>
                 <span className="text-sm text-gray-800 truncate">
-                    {studentName(student)}
+                    {studentIdentity(student)}
                 </span>
                 {individual && (
                     <span className="text-[10px] leading-none px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold shrink-0">

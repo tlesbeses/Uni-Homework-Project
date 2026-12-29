@@ -16,6 +16,7 @@ import { Pager } from "@/shared/components/Pager";
 import { SearchInput } from "@/shared/components/SearchInput";
 import { ConfirmModal } from "@/shared/components/ConfirmModal";
 import { SelectField } from "@/shared/components/ui/SelectField";
+import { formatStudent } from "@/features/teams/utils/formatUser";
 
 const DEFAULT_MEMBER_PAGE_SIZE = 5;
 
@@ -97,7 +98,8 @@ export const CourseDetailSidebar = ({ courseId, isOwner, reloadCourse, selectedS
         return (
           student.username?.toLowerCase().includes(normalizedMemberSearch) ||
           student.first_name?.toLowerCase().includes(normalizedMemberSearch) ||
-          student.last_name?.toLowerCase().includes(normalizedMemberSearch)
+          student.last_name?.toLowerCase().includes(normalizedMemberSearch) ||
+          student.student_number?.toLowerCase().includes(normalizedMemberSearch)
         );
       })
     : sectionMembers;
@@ -287,7 +289,7 @@ export const CourseDetailSidebar = ({ courseId, isOwner, reloadCourse, selectedS
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-gray-800">
-                      {enrollment.student?.username ?? "Desconocido"}
+                      {formatStudent(enrollment.student)}
                     </p>
                     {enrollment.section?.name && (
                       <p className="text-xs text-gray-500">
@@ -462,10 +464,7 @@ export const CourseDetailSidebar = ({ courseId, isOwner, reloadCourse, selectedS
                               className="py-2 flex items-center justify-between gap-3"
                             >
                               <span className="text-sm text-gray-800">
-                                {member.student.first_name &&
-                                member.student.last_name
-                                  ? `${member.student.first_name.split(" ")[0]} ${member.student.last_name.split(" ")[0]}`
-                                  : member.student.username || "Desconocido"}
+                                {formatStudent(member.student)}
                               </span>
                               <div className="flex items-center gap-3 shrink-0">
                                 {member.approved_at && (

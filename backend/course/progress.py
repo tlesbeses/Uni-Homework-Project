@@ -99,6 +99,7 @@ def course_progress(course, section=None) -> dict:
         student_stats.append(
             {
                 "id": user.id,
+                "student_number": user.student_number,
                 "name": _student_name(user),
                 "graded_count": grade_count,
                 "final": float(final) if final is not None else None,
