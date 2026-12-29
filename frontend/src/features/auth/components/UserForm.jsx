@@ -4,13 +4,11 @@ import { useUserForm } from "../hooks/useUserForm";
 import { useAuth } from "../providers/AuthProvider";
 
 export const UserForm = () => {
-    const { user, isStudent } = useAuth();
+    const { isStudent } = useAuth();
     const { register, handleSubmit, errors, isSubmitting, serverError, onSubmit } = useUserForm();
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="p-8 space-y-3" noValidate>
-            {isStudent && user?.student_number && <p className="text-sm text-gray-600">ID de estudiante: {user.student_number}</p>}
-
             <InputField
                 label="Nombre de usuario"
                 name="username"
@@ -34,6 +32,14 @@ export const UserForm = () => {
                 error={errors.last_name?.message}
                 placeholder="Tu apellido"
             />
+
+            {isStudent && <InputField
+                label="ID de estudiante"
+                name="student_number"
+                register={register}
+                error={errors.student_number?.message}
+                placeholder="Tu ID de estudiante"
+            />}
 
             <InputField
                 label="Correo electrónico"

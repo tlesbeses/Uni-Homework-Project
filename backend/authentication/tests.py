@@ -1382,14 +1382,25 @@ class AccountFlowTests(APITestCase):
         self.assertEqual(duplicate.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("student_number", duplicate.data)
 
-    def test_existing_student_can_add_number_once(self):
+    def test_existing_student_can_add_and_edit_number(self):
         user = User.objects.create_user(username="existing", password="pass")
         self.client.force_authenticate(user)
         response = self.client.patch("/auth/users/me/", {"student_number": "stu-0099"}, format="json")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["student_number"], "STU-0099")
-        changed = self.client.patch("/auth/users/me/", {"student_number": "STU-0100"}, format="json")
-        self.assertEqual(changed.status_code, status.HTTP_400_BAD_REQUEST)
+        changed = self.client.patch("/auth/users/me/", {"student_number": "stu-0100"}, format="json")
+        self.assertEqual(changed.status_code, status.HTTP_200_OK)
+        self.assertEqual(changed.data["student_number"], "STU-0100")
+        user.refresh_from_db()
+        self.assertEqual(user.student_number, "STU-0100")
+
+    def test_student_cannot_change_number_to_duplicate(self):
+        owner = User.objects.create_user(username="owner", password="pass", student_number="STU-0100")
+        user = User.objects.create_user(username="existing", password="pass", student_number="STU-0099")
+        self.client.force_authenticate(user)
+        response = self.client.patch("/auth/users/me/", {"student_number": owner.student_number}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("student_number", response.data)
         user.refresh_from_db()
         self.assertEqual(user.student_number, "STU-0099")
 

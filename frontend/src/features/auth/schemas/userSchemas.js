@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { studentNumberSchema } from "./authSchemas";
 
 export const userSchema = z.object({
     username: z.string().min(3, "Mínimo 3 caracteres"),
@@ -6,6 +7,8 @@ export const userSchema = z.object({
     last_name: z.string().min(2, "El apellido es obligatorio"),
     email: z.string().email("Correo inválido"),
 });
+
+export const studentUserSchema = userSchema.extend({ student_number: studentNumberSchema });
 
 export const userPasswordSchema = z.object({
     current_password: z.string().min(1, "La contraseña actual es obligatoria"),

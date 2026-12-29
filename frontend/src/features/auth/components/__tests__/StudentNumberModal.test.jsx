@@ -30,7 +30,10 @@ describe("StudentNumberModal", () => {
         render(<StudentNumberModal />);
         expect(screen.getByRole("dialog")).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Cerrar" })).not.toBeInTheDocument();
-        await userEvent.type(screen.getByLabelText("ID de estudiante"), "stu-0042");
+        const input = screen.getByLabelText("ID de estudiante");
+        expect(input).toHaveClass("bg-white", "text-gray-900");
+        await userEvent.type(input, "stu-0042");
+        expect(input).toHaveValue("stu-0042");
         await userEvent.click(screen.getByRole("button", { name: "Guardar ID" }));
         await waitFor(() => expect(saveNumber).toHaveBeenCalledWith("STU-0042"));
         expect(auth.updateUser).toHaveBeenCalledWith(expect.objectContaining({ student_number: "STU-0042" }));

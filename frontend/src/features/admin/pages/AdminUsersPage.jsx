@@ -454,7 +454,7 @@ export const AdminUsersPage = () => {
                         <label htmlFor="admin-student-number" className="block text-sm font-medium">ID de estudiante</label>
                         <input id="admin-student-number" value={studentNumberValue}
                             onChange={(event) => setStudentNumberValue(event.target.value)} maxLength={32}
-                            className="w-full rounded-lg border border-gray-300 px-3 py-2" />
+                            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 placeholder:text-gray-400" />
                         {studentNumberError && <p role="alert" className="text-sm text-red-600">{studentNumberError}</p>}
                         <div className="flex justify-end gap-3">
                             <Button type="button" variant="ghost" onClick={() => setPendingStudentNumber(null)}>Cancelar</Button>

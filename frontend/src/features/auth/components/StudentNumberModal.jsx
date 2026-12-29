@@ -42,7 +42,7 @@ export const StudentNumberModal = () => {
                 <label htmlFor="student-number" className="block text-sm font-medium text-gray-700">ID de estudiante</label>
                 <input id="student-number" value={value} onChange={(event) => setValue(event.target.value)}
                     maxLength={32} autoComplete="off" aria-invalid={Boolean(error)}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2" />
+                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 placeholder:text-gray-400" />
                 {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
                 <Button type="submit" loading={saving} disabled={saving} className="w-full">Guardar ID</Button>
             </form>

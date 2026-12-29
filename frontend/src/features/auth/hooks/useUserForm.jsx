@@ -2,7 +2,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { toast } from "react-toastify";
-import { userSchema } from "@/features/auth/schemas/userSchemas";
+import { studentUserSchema, userSchema } from "@/features/auth/schemas/userSchemas";
 import { updateUserProfile } from "@/features/auth/services/authService";
 import { useAuth } from "@/features/auth/providers/AuthProvider";
 import { useNavigate } from "react-router-dom";
@@ -16,27 +16,21 @@ export const useUserForm = () => {
         setError,
         formState: { errors, isSubmitting }
     } = useForm({
-        resolver: zodResolver(userSchema),
+        resolver: zodResolver(user?.roles?.includes("Student") ? studentUserSchema : userSchema),
         defaultValues: {
             username: user?.username || "",
             first_name: user?.first_name || "",
             last_name: user?.last_name || "",
-            email: user?.email || ""
+            email: user?.email || "",
+            student_number: user?.student_number || "",
         }
     });
 
     const onSubmit = async (data) => {
         setServerError("");
         try {
-            await updateUserProfile(data);
+            const updatedUser = await updateUserProfile(data);
             toast.success("Perfil actualizado con éxito");
-            const updatedUser = {
-                ...user,
-                username: data.username,
-                first_name: data.first_name,
-                last_name: data.last_name,
-                email: data.email,
-            };
             updateUser(updatedUser);
             navigate("/dashboard");
 

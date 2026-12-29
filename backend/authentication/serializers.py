@@ -192,12 +192,8 @@ class UserSerializer(DjoserUserSerializer):
 
     def validate_student_number(self, value):
         user = self.instance
-        if user.student_number:
-            if value == user.student_number:
-                return value
-            raise serializers.ValidationError("Solo un administrador puede cambiar el ID de estudiante.")
         if not user.groups.filter(name="Student").exists():
-            raise serializers.ValidationError("Solo los estudiantes pueden registrar un ID.")
+            raise serializers.ValidationError("Solo los estudiantes pueden guardar un ID.")
         return normalize_student_number(value, user=user)
 
     def get_roles(self, obj):
