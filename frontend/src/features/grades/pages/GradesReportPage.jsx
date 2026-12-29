@@ -526,7 +526,7 @@ export const GradesReportPage = () => {
                             <SearchInput
                                 value={search}
                                 onChange={setSearch}
-                                placeholder="Buscar estudiante por nombre..."
+                                placeholder="Buscar estudiante por nombre o ID..."
                             />
                         </div>
                         <SelectField

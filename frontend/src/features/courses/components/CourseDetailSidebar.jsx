@@ -436,7 +436,7 @@ export const CourseDetailSidebar = ({ courseId, isOwner, reloadCourse, selectedS
                         <SearchInput
                           value={memberSearch}
                           onChange={handleMemberSearchChange}
-                          placeholder="Buscar estudiante por nombre..."
+                          placeholder="Buscar estudiante por nombre o ID..."
                         />
                       </div>
                     )}

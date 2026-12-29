@@ -154,6 +154,33 @@ describe("TeacherGradingPanel", () => {
         expect(screen.queryByText("Zeta Pend")).not.toBeInTheDocument();
     });
 
+    it("busca por ID tanto integrantes de equipos como estudiantes sin equipo", async () => {
+        teamServiceMock.getTeams.mockResolvedValue([{ ...mockTeam, members: [
+            { student: { ...mockTeam.members[0].student, student_number: "STU-020" } },
+            mockTeam.members[1],
+        ] }]);
+        courseServiceMock.getEnrollments.mockResolvedValue({
+            results: [
+                mockApprovedEnrollment,
+                { ...mockApprovedUnteamed, student: { ...mockApprovedUnteamed.student, student_number: "STU-030" } },
+            ],
+            next: null,
+        });
+        const { user } = renderPanel();
+        await user.selectOptions(await screen.findByRole("combobox", { name: /asignación/i }), "11");
+        await screen.findByText("Equipo 1");
+
+        const search = screen.getByRole("searchbox", { name: /nombre o ID/i });
+        await user.type(search, "stu-020");
+        expect(screen.getByRole("button", { name: /Equipo 1/i })).toBeInTheDocument();
+        expect(screen.queryByText(/Mara Solo/)).not.toBeInTheDocument();
+
+        await user.clear(search);
+        await user.type(search, "stu-030");
+        expect(screen.queryByRole("button", { name: /Equipo 1/i })).not.toBeInTheDocument();
+        expect(screen.getByText(/Mara Solo.*STU-030/)).toBeInTheDocument();
+    });
+
     it("muestra el detalle de la asignación al seleccionar un equipo", async () => {
         const { user } = renderPanel();
 

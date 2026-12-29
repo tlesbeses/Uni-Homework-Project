@@ -16,8 +16,8 @@ export const TeamListPanel = ({
     gradedTeams,
     selectedTeamId,
     handleSelectTeam,
-    teamNameQuery,
-    setTeamNameQuery,
+    gradingQuery,
+    setGradingQuery,
     maxScore,
     getTeamGrade,
 }) => {
@@ -34,10 +34,11 @@ export const TeamListPanel = ({
 
             <input
                 type="search"
-                value={teamNameQuery}
-                onChange={(e) => setTeamNameQuery(e.target.value)}
-                placeholder="Filtrar por nombre..."
-                className="w-full px-3 py-2 rounded-lg border outline-none transition text-sm text-gray-700 border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                value={gradingQuery}
+                onChange={(e) => setGradingQuery(e.target.value)}
+                aria-label="Buscar equipo o estudiante por nombre o ID"
+                placeholder="Buscar equipo o estudiante por nombre o ID..."
+                className="w-full bg-white px-3 py-2 rounded-lg border outline-none transition text-sm text-gray-700 border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
             />
 
             {sections.length > 0 && (

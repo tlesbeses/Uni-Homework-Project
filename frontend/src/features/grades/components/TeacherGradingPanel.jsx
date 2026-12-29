@@ -40,7 +40,7 @@ export const TeacherGradingPanel = () => {
         () => searchParams.get("assignment") ?? ""
     );
     const [selectedTeamId, setSelectedTeamId] = useState(null);
-    const [teamNameQuery, setTeamNameQuery] = useState("");
+    const [gradingQuery, setGradingQuery] = useState("");
     const [sectionFilter, setSectionFilter] = useState(
         () => searchParams.get("section") ?? ""
     );
@@ -337,33 +337,27 @@ export const TeacherGradingPanel = () => {
         setHistoryStudent(null);
     }, []);
 
+    const searchWords = gradingQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const matchesStudent = (student) => {
+        const identity = `${studentName(student)} ${student.student_number || ""}`.toLowerCase();
+        return searchWords.every((word) => identity.includes(word));
+    };
     const visibleTeams = teams.filter((team) => {
-        const words = teamNameQuery
-            .trim()
-            .toLowerCase()
-            .split(/\s+/)
-            .filter(Boolean);
-        if (words.length === 0) {
+        if (searchWords.length === 0) {
             return true;
         }
         const teamStr = team.name.toLowerCase();
-        if (words.every((w) => teamStr.includes(w))) {
+        if (searchWords.every((word) => teamStr.includes(word))) {
             return true;
         }
-        return (team.members ?? []).some((m) => {
-            const name = `${studentName(m.student)} ${m.student.student_number || ""}`.toLowerCase();
-            return words.every((w) => name.includes(w));
-        });
+        return (team.members ?? []).some((member) => matchesStudent(member.student));
     });
+    const visibleUnteamedStudents = unteamedStudents.filter((enrollment) =>
+        matchesStudent(enrollment.student)
+    );
 
-    const gradedTeams = useMemo(
-        () => visibleTeams.filter((t) => getTeamGrade(t) !== null),
-        [visibleTeams, getTeamGrade]
-    );
-    const ungradedTeams = useMemo(
-        () => visibleTeams.filter((t) => getTeamGrade(t) === null),
-        [visibleTeams, getTeamGrade]
-    );
+    const gradedTeams = visibleTeams.filter((team) => getTeamGrade(team) !== null);
+    const ungradedTeams = visibleTeams.filter((team) => getTeamGrade(team) === null);
 
     const selectedTeam = teams.find(
         (team) => String(team.id) === String(selectedTeamId)
@@ -468,8 +462,8 @@ export const TeacherGradingPanel = () => {
                         gradedTeams={gradedTeams}
                         selectedTeamId={selectedTeamId}
                         handleSelectTeam={handleSelectTeam}
-                        teamNameQuery={teamNameQuery}
-                        setTeamNameQuery={setTeamNameQuery}
+                        gradingQuery={gradingQuery}
+                        setGradingQuery={setGradingQuery}
                         maxScore={maxScore}
                         getTeamGrade={getTeamGrade}
                     />
@@ -561,13 +555,13 @@ export const TeacherGradingPanel = () => {
                             </div>
                         )}
 
-                        {unteamedStudents.length > 0 && (
+                        {visibleUnteamedStudents.length > 0 && (
                             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
                                 <h3 className="text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2">
                                     Estudiantes sin equipo
                                 </h3>
                                 <ul className="divide-y divide-gray-100">
-                                    {unteamedStudents.map((enrollment) =>
+                                    {visibleUnteamedStudents.map((enrollment) =>
                                         renderMemberRow(
                                             null,
                                             enrollment.student
